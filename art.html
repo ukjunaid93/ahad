@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Vault</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#0d1117;
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+#app{
+width:100%;
+max-width:700px;
+}
+
+.card{
+background:#161b22;
+padding:25px;
+border-radius:16px;
+box-shadow:0 0 25px rgba(0,255,255,.1);
+animation:fade .5s ease;
+}
+
+h1,h2{
+margin-bottom:20px;
+text-align:center;
+}
+
+.progress{
+height:12px;
+background:#222;
+border-radius:30px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.progress-fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00d4ff,#00ff99);
+transition:.5s;
+}
+
+input{
+width:100%;
+padding:14px;
+background:#0d1117;
+border:1px solid #444;
+color:white;
+border-radius:10px;
+margin-top:12px;
+}
+
+button{
+margin-top:15px;
+width:100%;
+padding:14px;
+border:none;
+border-radius:10px;
+background:#00d4ff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.9;
+}
+
+.challenge{
+font-size:18px;
+line-height:1.6;
+margin-bottom:15px;
+}
+
+.center{
+text-align:center;
+}
+
+.hidden{
+display:none;
+}
+
+.big{
+font-size:3rem;
+}
+
+.final{
+text-align:center;
+animation:glow 2s infinite;
+}
+
+@keyframes glow{
+50%{
+transform:scale(1.05);
+}
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+#confetti{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+overflow:hidden;
+}
+
+.confetti-piece{
+position:absolute;
+width:10px;
+height:10px;
+border-radius:2px;
+animation:fall 4s linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(720deg);
+opacity:0;
+}
+}
+
+.sweatman{
+font-size:90px;
+text-align:center;
+margin:15px 0;
+}
+
+.msg{
+margin-top:10px;
+color:#ff7b7b;
+text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div id="confetti"></div>
+
+<div id="app"></div>
+
+<script>
+
+const challenges = [
+
+{
+title:"Challenge 1",
+question:`<pre>
+1
+11
+21
+1211
+111221
+?
+</pre>`,
+answer:"312211"
+},
+
+{
+title:"Challenge 2",
+question:`<pre>
+01001000
+01000101
+01001100
+01001100
+01001111
+</pre>
+Convert binary to text`,
+answer:"hello"
+},
+
+{
+title:"Challenge 3",
+question:`Remember this sequence for 8 seconds:<br><br>
+🔺 ⚫ ⭐ 🔷 🟩 ❤️ 🔶<br><br>
+What symbol was immediately before ❤️ ?`,
+answer:"🟩"
+},
+
+{
+title:"Challenge 4",
+question:`A farmer had 17 sheep.<br>
+All but 9 died.<br><br>
+How many sheep are left?`,
+answer:"9"
+},
+
+{
+title:"Challenge 5",
+question:`Decode:<br><br>
+FRQJUDWXODWLRQV<br><br>
+Hint: Julius Caesar`,
+answer:"congratulations"
+},
+
+{
+title:"Challenge 6",
+question:`<pre>
+M T S I W A K H Y
+
+Remove every second letter.
+</pre>
+
+What remains?`,
+answer:"miswak"
+},
+
+{
+title:"Challenge 7",
+question:`<pre>
+13 1 18 18 25
+</pre>
+
+A=1 B=2 C=3 ...
+
+Convert to letters.`,
+answer:"marry"
+},
+
+{
+title:"Challenge 8",
+question:`
+<div class="sweatman">
+😓💦
+</div>
+
+A very sweaty man stands before you.
+
+What is his name?
+`,
+answer:"pasinda"
+},
+
+{
+title:"Challenge 9",
+question:`
+Three boxes exist.
+
+A: Secret is in B<br>
+B: Secret is not in B<br>
+C: Secret is not in A<br><br>
+
+Exactly ONE statement is true.
+
+Which box contains the secret?
+`,
+answer:"c"
+},
+
+{
+title:"Challenge 10",
+question:`
+FINAL VAULT
+
+Take:
+
+3rd letter of MISWAK<br>
+last letter of MARRY<br>
+4th letter of PASINDA<br>
+answer of Challenge 9
+
+Create:
+
+S Y I C
+
+Now shift each letter BACK by one.
+
+What number do you get after converting
+letters to positions and adding them?
+`,
+answer:"52"
+}
+
+];
+
+let current=0;
+
+function renderStart(){
+
+document.getElementById('app').innerHTML=`
+<div class="card">
+<h1>🔐 THE VAULT</h1>
+
+<p class="center">
+Some secrets are worth solving for.
+</p>
+
+<button onclick="startGame()">
+BEGIN
+</button>
+
+</div>
+`;
+}
+
+function startGame(){
+renderChallenge();
+}
+
+function renderChallenge(){
+
+let pct=((current)/challenges.length)*100;
+
+document.getElementById('app').innerHTML=`
+
+<div class="card">
+
+<div class="progress">
+<div class="progress-fill"
+style="width:${pct}%"></div>
+</div>
+
+<h2>${challenges[current].title}</h2>
+
+<div class="challenge">
+${challenges[current].question}
+</div>
+
+<input
+id="answer"
+placeholder="Enter answer">
+
+<button onclick="checkAnswer()">
+Unlock
+</button>
+
+<div id="error" class="msg"></div>
+
+</div>
+`;
+}
+
+function checkAnswer(){
+
+let val=
+document.getElementById("answer")
+.value
+.trim()
+.toLowerCase();
+
+if(val===challenges[current].answer){
+
+current++;
+
+if(current===challenges.length){
+
+reveal();
+
+}else{
+
+renderChallenge();
+
+}
+
+}else{
+
+document.getElementById("error")
+.innerText="Incorrect. Try again.";
+}
+
+}
+
+function reveal(){
+
+launchConfetti();
+
+document.getElementById('app').innerHTML=`
+
+<div class="card final">
+
+<h1>🎉 CONGRATULATIONS 🎉</h1>
+
+<h2>Mishy ❤️</h2>
+
+<p>You solved every challenge.</p>
+
+<br>
+
+<div id="revealText"
+style="font-size:28px;font-weight:bold;">
+</div>
+
+</div>
+`;
+
+const lines=[
+"PACK YOUR BAGS",
+"",
+"❤️",
+"",
+"WE ARE GOING TO",
+"",
+"🧺 MIMI'S PICNIC 🧺",
+"",
+"✨ Surprise Awaits ✨"
+];
+
+let i=0;
+
+function type(){
+
+if(i<lines.length){
+
+document.getElementById("revealText")
+.innerHTML += lines[i] + "<br>";
+
+i++;
+
+setTimeout(type,1200);
+
+}
+
+}
+
+setTimeout(type,1200);
+
+}
+
+function launchConfetti(){
+
+for(let i=0;i<200;i++){
+
+let conf=document.createElement("div");
+conf.className="confetti-piece";
+
+conf.style.left=
+Math.random()*100+"vw";
+
+conf.style.top="-20px";
+
+conf.style.background=
+`hsl(${Math.random()*360},
+100%,50%)`;
+
+conf.style.animationDuration=
+(3+Math.random()*3)+"s";
+
+document
+.getElementById("confetti")
+.appendChild(conf);
+
+}
+
+}
+
+renderStart();
+
+</script>
+</body>
+</html>
